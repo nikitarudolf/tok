@@ -3,9 +3,7 @@
 # Supply TOK_PREVIEW_PASSWORD as a runtime variable, never in this file.
 FROM node:24.14.0-bookworm-slim
 WORKDIR /app
-RUN <<'UNPACK'
-set -eu
-base64 -d > /tmp/tok.tar.gz <<'TOK_ARCHIVE'
+COPY <<'TOK_ARCHIVE' /tmp/tok.b64
 H4sIANaAI2sC/+y9a3ccx3Uoms/4FQWtJDMjNgYYvEiOCCI0RcWMKVKHpJzjCyJMY6YBjDkvT/eA
 RCiuJVFR5FzZVmQ7x1lOLFvOvfly1lmXpEmJ4ktr+RcAfyF/IH/h7ldV7eruASC/cnKvlJiY7q53
 7dq13ztuJfVvp3/0e/1vDv5bXlykv/Bf/u/80vKS/S3vj88tLvyRmfujP8B/4zSLR9DlH/3/879O
@@ -4423,10 +4421,7 @@ N2bt8cniqFkp+aLKF9nGqm3X7y5WaGm6UWYbBPf6kyPX4ZXo2D+sTzaCjxK3p9Zy9FbIysZ0U8ay
 mk3X3UYZXp6cbL722uZryUskMR281PEP3kvMm8FrZC7rwmu+tT9/Ff3s1b9X/179+3/7738AyRZ3
 jwAwDAA=
 TOK_ARCHIVE
-echo '8f312aa87eb9b413b3c82e0c9dce1937033c4be4e6d9c671c729aadab6fd28bb  /tmp/tok.tar.gz' | sha256sum -c -
-tar -xzf /tmp/tok.tar.gz
-rm /tmp/tok.tar.gz
-UNPACK
+RUN tr -d '\015' < /tmp/tok.b64 | base64 -d > /tmp/tok.tar.gz && echo '8f312aa87eb9b413b3c82e0c9dce1937033c4be4e6d9c671c729aadab6fd28bb  /tmp/tok.tar.gz' | sha256sum -c - && tar -xzf /tmp/tok.tar.gz && rm /tmp/tok.b64 /tmp/tok.tar.gz
 RUN npm ci --ignore-scripts --no-audit --no-fund && npm run build
 USER node
 ENV TOK_PREVIEW=1
